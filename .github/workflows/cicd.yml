@@ -6,7 +6,6 @@ on:
       - main
 
 env:
-  # set your bucket here (or reference another secret/env)
   BUCKET_NAME: test-dataproc-run
   CODE_SUBDIR: deploy
 
@@ -28,21 +27,15 @@ jobs:
       uses: google-github-actions/setup-gcloud@v2
       with:
         project_id: ${{ secrets.GCP_PROJECT_ID }}
-        # optional: install components
         install_components: gsutil
 
-    - name: Upgrade pip
+    - name: Package src folder into a zip file
       run: |
-        python3 -m pip install --upgrade pip
+        # Zips the src directory so Dataproc can distribute it via --py-files
+        zip -r src.zip src/
 
-    - name: Copy library modules to GCS
+    - name: Copy deployment artifacts to GCS
       run: |
-        # create the target folder if you want (gsutil will auto-create)
-        gsutil -m cp \
-          src/__init__.py \
-          src/transformations.py \
-          gs://$BUCKET_NAME/$CODE_SUBDIR/
-
-    - name: Copy main.py to GCS root
-      run: |
+        # Uploads both the entry point and the zipped modules
         gsutil cp main.py gs://$BUCKET_NAME/$CODE_SUBDIR/main.py
+        gsutil cp src.zip gs://$BUCKET_NAME/$CODE_SUBDIR/src.zip
