@@ -31,6 +31,10 @@ jobs:
         # optional: install components
         install_components: gsutil
 
+    - name: Upgrade pip
+      run: |
+        python3 -m pip install --upgrade pip
+
     - name: Copy library modules to GCS
       run: |
         # create the target folder if you want (gsutil will auto-create)
